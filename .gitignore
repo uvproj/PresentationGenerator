@@ -1,2 +1,4 @@
-/bin
-/obj
+**/bin/
+**/obj/
+PresentationGenerator.Tests/obj/
+PresentationGenerator.Tests/bin/

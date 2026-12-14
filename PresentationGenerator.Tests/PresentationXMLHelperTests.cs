@@ -9,7 +9,7 @@ namespace PresentationGenerator.Tests
 {
 	public class PresentationXMLHelperTests : IDisposable
 	{
-		// Slide indexes used by the application's report flow (see Form1.btnGenerateReport_Click).
+		// Slide indexes used by the application's report flow (see MainWindow.GenerateReport).
 		const int TitleSlide = 0;
 		const int PositionalKeysSlide = 2;
 		const int TableAndChartSlide = 3;
@@ -220,7 +220,7 @@ namespace PresentationGenerator.Tests
 			}
 		}
 
-		[Fact(Skip = "Known issue: ReplaceChart throws ArgumentOutOfRangeException for sheets whose workbook relationship id differs from the drawing's chart relationship id, e.g. the 'Application Complexity' sheet Form1 uses.")]
+		[Fact(Skip = "Known issue: ReplaceChart throws ArgumentOutOfRangeException for sheets whose workbook relationship id differs from the drawing's chart relationship id, e.g. the 'Application Complexity' sheet used by MainWindow.")]
 		public void ReplaceChart_ApplicationComplexityWorksheet_Succeeds()
 		{
 			using (var helper = new PresentationXMLHelper(_reportPath))

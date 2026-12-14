@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The app is a Windows-only x86 WinExe, so its Open XML code is compiled in directly rather than referenced. -->
+    <!-- Compile the Open XML sources directly so the tests do not depend on the desktop UI. -->
     <Compile Include="..\IPresentation.cs" Link="App\IPresentation.cs" />
     <Compile Include="..\PresentationXMLHelper.cs" Link="App\PresentationXMLHelper.cs" />
     <Content Include="..\Template\*.pptx;..\Template\*.xlsx" Link="Template\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

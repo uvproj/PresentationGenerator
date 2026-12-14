@@ -32,7 +32,7 @@ This folder holds the automated tests for the report-editing code in the reposit
 - `PresentationXMLHelperTests.cs` exercises `PresentationXMLHelper` (slide selection, text substitution, table filling, chart replacement, slide deletion, and an end-to-end report flow) against temporary copies of the files in `../Template/`.
 - `PresentationGenerator.Tests.csproj` is the SDK-style test project.
 
-The UI code (`Form1`, `Program`) is not covered; it is validated by a manual run of the application (see [../README.md](../README.md)).
+The Avalonia UI (`MainWindow`, `Program`) is not covered; validate it by building and running the application (see [../README.md](../README.md)).
 
 ## Contents
 
@@ -67,12 +67,12 @@ flowchart LR
 
 ### What's Inside
 
-- **Linked sources:** the application itself is a Windows-only x86 `WinExe`, so it is not referenced as a project. Instead the two Open XML source files are compiled directly into the test assembly. Edits to those files are tested without any extra step.
+- **Linked sources:** the application is a cross-platform `AnyCPU` desktop executable, so the two Open XML source files are compiled directly into the test assembly rather than referencing the UI project. Edits to those files are tested without any extra step.
 - **Template-backed tests:** the real template and chart workbook are used as fixtures, so the tests also guard the slide indexes the application relies on (0, 2, 3 and 8).
 
 ### Known Issue
 
-`PresentationXMLHelper.ReplaceChart` uses the workbook's sheet relationship id (for example `rId3` for `Application Complexity`) to look up the chart in the sheet's drawing part (where the chart is `rId1`). It therefore throws `ArgumentOutOfRangeException` for every worksheet except the first one, `Data Modified`. `Form1` uses `Application Complexity`.
+`PresentationXMLHelper.ReplaceChart` uses the workbook's sheet relationship id (for example `rId3` for `Application Complexity`) to look up the chart in the sheet's drawing part (where the chart is `rId1`). It therefore throws `ArgumentOutOfRangeException` for every worksheet except the first one, `Data Modified`. `MainWindow` uses `Application Complexity`.
 
 This is covered by the skipped test `ReplaceChart_ApplicationComplexityWorksheet_Succeeds`. Fix the helper and remove the `Skip` argument in the same change. The other chart tests use `Data Modified` to avoid the bug.
 
@@ -85,7 +85,7 @@ This is covered by the skipped test `ReplaceChart_ApplicationComplexityWorksheet
 
 ### When NOT to Add Tests Here
 
-- UI behavior in `Form1` or `Program`; these are validated by a manual run.
+- UI behavior in `MainWindow` or `Program`; these are validated by a manual run.
 - Tests that write into `../Template/` or any path outside a temporary directory.
 
 ### Naming Conventions

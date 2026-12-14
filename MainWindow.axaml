@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PresentationGenerator.MainWindow"
+        Title="Presentation Generator"
+        Width="720"
+        Height="300"
+        MinWidth="600"
+        MinHeight="260"
+        Closing="MainWindow_Closing">
+  <Grid ColumnDefinitions="Auto,*,Auto"
+        RowDefinitions="Auto,Auto,Auto,Auto"
+        RowSpacing="16"
+        ColumnSpacing="12"
+        Margin="24">
+    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="Presentation template" />
+    <TextBox x:Name="TemplatePathTextBox" Grid.Row="0" Grid.Column="1" />
+    <Button Grid.Row="0" Grid.Column="2" Content="Browse..." Click="BrowseTemplate_Click" />
+
+    <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="Output folder" />
+    <TextBox x:Name="OutputFolderPathTextBox" Grid.Row="1" Grid.Column="1" />
+    <Button Grid.Row="1" Grid.Column="2" Content="Browse..." Click="BrowseOutputFolder_Click" />
+
+    <Button Grid.Row="2" Grid.Column="1"
+            HorizontalAlignment="Center"
+            Content="Generate report"
+            Click="GenerateReport_Click" />
+
+    <TextBlock x:Name="StatusTextBlock"
+               Grid.Row="3"
+               Grid.Column="0"
+               Grid.ColumnSpan="2"
+               VerticalAlignment="Center"
+               TextWrapping="Wrap" />
+    <Button x:Name="OpenReportButton"
+            Grid.Row="3"
+            Grid.Column="2"
+            IsVisible="False"
+            Content="Open report"
+            Click="OpenReport_Click" />
+  </Grid>
+</Window>

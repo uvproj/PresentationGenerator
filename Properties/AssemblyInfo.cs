@@ -1,10 +1,6 @@
 ﻿using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
-
-// GenerateAssemblyInfo is disabled in the project, so the SDK's platform attribute is declared here.
-[assembly: SupportedOSPlatform("windows7.0")]
 
 // General Information about an assembly is controlled through the following 
 // set of attributes. Change these attribute values to modify the information

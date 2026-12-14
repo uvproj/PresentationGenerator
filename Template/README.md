@@ -37,7 +37,7 @@ This folder holds the non-code inputs of the report generator:
 - `SharePoint Report.pptx` is the slide template. The application copies it and edits the copy.
 - `Charts.xlsx` is a workbook whose chart is injected into a slide of the copied report.
 
-There is no source code here. The code that reads these files lives in the repository root (`Form1.cs`, `PresentationXMLHelper.cs`). The meaning of the name "SharePoint Report" beyond the file name is not documented in the repository.
+There is no source code here. The code that reads these files lives in the repository root (`MainWindow.axaml.cs`, `PresentationXMLHelper.cs`). The meaning of the name "SharePoint Report" beyond the file name is not documented in the repository.
 
 ## Contents
 
@@ -59,14 +59,14 @@ flowchart LR
 
 | File | Purpose | Notes |
 |------|---------|-------|
-| `SharePoint Report.pptx` | Report template copied by `Form1.btnGenerateReport_Click` | `None` item in `PresentationGenerator.csproj` (not copied to the output); contains 17 slides and 14 chart parts |
-| `Charts.xlsx` | Source of the replacement chart passed to `PresentationXMLHelper.ReplaceChart` | `None` item in `PresentationGenerator.csproj` (not copied to the output); referenced by a hard-coded absolute path in `Form1.cs` |
+| `SharePoint Report.pptx` | Report template copied by `MainWindow.GenerateReport_Click` | Copied to the build output under `Template/`; contains 17 slides and 14 chart parts |
+| `Charts.xlsx` | Source of the replacement chart passed to `PresentationXMLHelper.ReplaceChart` | Copied to the build output under `Template/` and resolved relative to the application |
 
 ## Overview
 
 ### What's Inside
 
-- **`SharePoint Report.pptx`** - Template whose slides are addressed by zero-based index. `Form1.cs` currently edits slides 0, 2, 3, 5 and 8.
+- **`SharePoint Report.pptx`** - Template whose slides are addressed by zero-based index. `MainWindow.axaml.cs` currently edits slides 0, 2, 3, 5 and 8.
 - **`Charts.xlsx`** - Worksheets: `Data Modified`, `Permission Inheritance`, `Application Complexity`, `Application Scale Scenarios`, `Sheet3`. Only `Application Complexity` is used by the current code.
 
 ### Organization Pattern
@@ -95,7 +95,7 @@ Existing files use title-style names with spaces and no version suffix (`SharePo
 
 ## Examples
 
-Slide-to-code mapping as it exists in `Form1.cs` today (zero-based indexes):
+Slide-to-code mapping as it exists in `MainWindow.axaml.cs` today (zero-based indexes):
 
 | Slide index | Operation in code |
 |---|---|
@@ -114,15 +114,15 @@ unzip -l "Template/SharePoint Report.pptx"
 
 ## Dependencies
 
-- Read by `Form1.cs` and `PresentationXMLHelper.cs` through the Open XML SDK (`DocumentFormat.OpenXml` 3.5.1, NuGet).
-- The template path is chosen in the UI and stored in the user setting `TemplatePath` (`../Properties/Settings.settings`; saved values live in the per-user .NET `user.config`).
-- `Charts.xlsx` is not configurable; `Form1.cs` hard-codes `D:\Workbench\ShortThings\PresentationGenerator\PresentationGenerator\Template\Charts.xlsx`.
+- Read by `MainWindow.axaml.cs` and `PresentationXMLHelper.cs` through the Open XML SDK (`DocumentFormat.OpenXml` 3.5.1, NuGet).
+- The template path is chosen in the UI and stored in a per-user settings file by `UserSettings.cs`.
+- `Charts.xlsx` is resolved from the copied `Template/` directory next to the application.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    ui["Form1.cs"] -->|File.Copy| copy["Report_timestamp.pptx"]
+    ui["MainWindow.axaml.cs"] -->|File.Copy| copy["Report_timestamp.pptx"]
     tpl["SharePoint Report.pptx"] -->|source of copy| copy
     ui --> helper["PresentationXMLHelper.cs"]
     helper -->|edits| copy
@@ -132,11 +132,11 @@ flowchart LR
 ## Development Guidelines
 
 - Treat both files as binary. Do not edit them with text tools; use Microsoft Office or a compatible editor.
-- Slides are addressed by index, so reordering, adding or removing slides in the template shifts the indexes used in `Form1.cs`. Update `Form1.cs` in the same change.
+- Slides are addressed by index, so reordering, adding or removing slides in the template shifts the indexes used in `MainWindow.axaml.cs`. Update it in the same change.
 - Renaming or removing the `Application Complexity` worksheet breaks `ReplaceChart`, which looks up the worksheet by name (case-insensitive).
 - `ReplaceChart` requires the target slide to contain at least one chart part.
 - Keep placeholder text such as `INVENTORYDATE` in sync with the strings passed to `SubstituteText`.
-- `../PresentationGenerator.Tests/` runs tests against temporary copies of both files (`dotnet test PresentationGenerator.Tests` from the repository root); run it after any change here. Then validate by building the project per the root `../README.md` (`dotnet build PresentationGenerator.csproj`, Windows with the .NET 10 SDK; add `-p:EnableWindowsTargeting=true` on Linux) and generating a report manually.
+- `../PresentationGenerator.Tests/` runs tests against temporary copies of both files (`dotnet test PresentationGenerator.Tests/PresentationGenerator.Tests.csproj` from the repository root); run it after any change here. Then build per the root `../README.md` and generate a report manually.
 - Known issue: `ReplaceChart` fails for every worksheet except the first (`Data Modified`), because it uses the workbook's sheet relationship id (`rId3` for `Application Complexity`) to look up the chart in the drawing part (`rId1`). It is covered by a skipped test.
 
 ## Common Patterns
@@ -152,7 +152,7 @@ flowchart LR
 | "Unable to get chart object in current slide." | The slide at the current index has no chart part |
 | "Unable to get worksheet ... in the workbook." | Worksheet name not found in `Charts.xlsx` |
 | `ArgumentOutOfRangeException` from `ReplaceChart` for `Application Complexity` | Known `ReplaceChart` issue described in Development Guidelines |
-| File-not-found for `Charts.xlsx` | The hard-coded `D:\Workbench\...` path in `Form1.cs` does not exist on this machine |
+| File-not-found for `Charts.xlsx` | The workbook is missing from the application's copied `Template/` directory |
 
 ## Related Documentation
 
@@ -165,9 +165,9 @@ flowchart LR
 
 | Need | Where |
 |---|---|
-| Change which slides are edited | `../Form1.cs` (`btnGenerateReport_Click`) |
+| Change which slides are edited | `../MainWindow.axaml.cs` (`GenerateReport`) |
 | Change slide/table/chart editing logic | `../PresentationXMLHelper.cs` (tests in `../PresentationGenerator.Tests/`) |
-| Change the default template path | `../Properties/Settings.settings` |
+| Change settings persistence | `../UserSettings.cs` |
 | List package contents | `unzip -l <file>` |
 
 ## Contributing

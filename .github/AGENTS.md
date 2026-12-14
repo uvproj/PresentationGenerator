@@ -1,52 +1,45 @@
 <!-- AI-READY:START progressive-disclosure -->
 # Agent Guide
 
-Current state: an SDK-style C# WinForms project (`PresentationGenerator.csproj`, `net10.0-windows`, `x86`, `WinExe`, .NET SDK). Its Open XML code has an xUnit test project (`PresentationGenerator.Tests`, `net10.0`); the UI is validated by a manual run. There is no solution file (always pass the project path to `dotnet`).
+PresentationGenerator is a .NET 10 Avalonia desktop application targeting `net10.0` and `AnyCPU`. It uses Open XML to edit PowerPoint files. The xUnit test project targets `net10.0` and runs cross-platform. There is no solution file; pass the project path to `dotnet`.
 
 ## Start Here
 
-1. Read this file first — it is the entry point for all agent navigation.
-2. Match your task to a route in the Task Router below.
-3. Read only the referenced guidance for that route — do not browse the entire repository.
-4. Inspect the relevant code before creating new patterns; for `PresentationXMLHelper` changes, copy the style of the adjacent tests in `PresentationGenerator.Tests`.
-5. Run the narrowest applicable validation (build, then `dotnet test PresentationGenerator.Tests`; a manual run of the application for UI changes).
+1. Read this guide and route the task below.
+2. Read the referenced README and inspect the relevant code before changing it.
+3. Validate with `dotnet build PresentationGenerator.csproj` and, for report-editing changes, `dotnet test PresentationGenerator.Tests/PresentationGenerator.Tests.csproj`.
 
 ## Task Router
 
 | Task | Read first | Inspect | Validate |
 |---|---|---|---|
-| Build, run, or test the project | [`README.md`](../README.md) | `PresentationGenerator.csproj`, `Program.cs` | `dotnet build PresentationGenerator.csproj` (Linux: add `-p:EnableWindowsTargeting=true`), then `dotnet test PresentationGenerator.Tests` |
-| Application feature, bug fix, or refactoring | [`README.md`](../README.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md) | `Form1.cs`, `Form1.Designer.cs`, `PresentationXMLHelper.cs`, `IPresentation.cs`, `Program.cs` | Build command above, `dotnet test PresentationGenerator.Tests`, then manual run of the WinForms app for UI changes |
-| Test change (add or update tests) | [`PresentationGenerator.Tests/README.md`](../PresentationGenerator.Tests/README.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md) | `PresentationGenerator.Tests/PresentationXMLHelperTests.cs`, `PresentationGenerator.Tests/PresentationGenerator.Tests.csproj`, `PresentationXMLHelper.cs` | `dotnet test PresentationGenerator.Tests` |
-| Template or chart asset change | [`Template/README.md`](../Template/README.md), [`README.md`](../README.md) | `Template/`, `Form1.cs`, `PresentationXMLHelper.cs` | `dotnet test PresentationGenerator.Tests` (the tests use the template files), then manual run: generate a report and open the output `.pptx` |
-| Configuration or user settings change | [`README.md`](../README.md), [`Properties/README.md`](../Properties/README.md) | `Properties/Settings.settings`, `Properties/Settings.Designer.cs` | Build command above (UI is not covered by `dotnet test`; run the app manually) |
-| Dependency or build manifest change | [`README.md`](../README.md) | `PresentationGenerator.csproj`, `PresentationGenerator.Tests/PresentationGenerator.Tests.csproj` | Build command above, then `dotnet test PresentationGenerator.Tests` |
-| Documentation update | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Affected markdown files | Internal link validation |
+| Build, run, or test | [`README.md`](../README.md) | `PresentationGenerator.csproj`, `Program.cs` | Build and test commands above |
+| Application or UI change | [`README.md`](../README.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md) | `MainWindow.axaml`, `MainWindow.axaml.cs`, `App.axaml`, `PresentationXMLHelper.cs` | Build; run the UI on the target desktop OS |
+| Report editing or test change | [`PresentationGenerator.Tests/README.md`](../PresentationGenerator.Tests/README.md) | `PresentationXMLHelper.cs`, `IPresentation.cs`, tests | `dotnet test PresentationGenerator.Tests/PresentationGenerator.Tests.csproj` |
+| Template asset change | [`Template/README.md`](../Template/README.md) | `Template/`, `MainWindow.axaml.cs`, `PresentationXMLHelper.cs` | Run tests, build, and generate a sample report |
+| User settings change | [`Properties/README.md`](../Properties/README.md) | `UserSettings.cs`, `MainWindow.axaml.cs` | Build and manually verify saved settings |
+| Dependency or build manifest change | [`README.md`](../README.md) | `PresentationGenerator.csproj`, test project | Build and run tests |
+| Documentation update | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Affected Markdown files | Check internal links |
 
 ## Repository Map
 
 | Area | Purpose | Guidance |
 |---|---|---|
-| `.` (repository root) | Main source tree: WinForms code (`Program.cs`, `Form1*.cs`, `IPresentation.cs`, `PresentationXMLHelper.cs`), `PresentationGenerator.csproj` | [`README.md`](../README.md) |
-| `PresentationGenerator.Tests/` | xUnit tests for `PresentationXMLHelper` (`net10.0`, cross-platform; links `IPresentation.cs` and `PresentationXMLHelper.cs`) | [`PresentationGenerator.Tests/README.md`](../PresentationGenerator.Tests/README.md) |
-| `Properties/` | Assembly metadata, embedded resources, and user settings (including generated designer files) | [`Properties/README.md`](../Properties/README.md) |
-| `Template/` | Input assets for report generation (`SharePoint Report.pptx`, `Charts.xlsx`) | [`Template/README.md`](../Template/README.md) |
+| Repository root | Avalonia UI, Open XML report editing, and app project | [`README.md`](../README.md) |
+| `PresentationGenerator.Tests/` | xUnit tests for `PresentationXMLHelper` | [`PresentationGenerator.Tests/README.md`](../PresentationGenerator.Tests/README.md) |
+| `Properties/` | Assembly metadata | [`Properties/README.md`](../Properties/README.md) |
+| `Template/` | Sample report and chart workbook | [`Template/README.md`](../Template/README.md) |
 
 ## Global Constraints
 
-- Follow the coding conventions and contribution process in [`CONTRIBUTING.md`](../CONTRIBUTING.md).
-- Document and preserve the current target (`net10.0-windows`, SDK-style project) unless the task is explicitly an upgrade.
-- SDK globbing picks up new `.cs` and `.resx` files automatically: do not add `Compile` items by hand.
-- Do not hand-edit designer-generated files (`Form1.Designer.cs`, `Properties/*.Designer.cs`) except through the designer or settings tooling.
-- Preserve project shorthand and names exactly as written (for example the `s` setting and the "CASAHL Technology" header in `IPresentation.cs`); do not expand or reinterpret them.
-- The app runs on Windows only. Build with the .NET 10 SDK; `DocumentFormat.OpenXml` 3.5.1 comes from NuGet. Linux builds need `-p:EnableWindowsTargeting=true`. Running the app is unverified.
-- The main project excludes `PresentationGenerator.Tests\**` from SDK globbing; keep that exclusion. Do not add a `.sln` in the repository root (it breaks plain `dotnet build`).
-- New code in `PresentationXMLHelper.cs` should get tests in `PresentationGenerator.Tests`. Known bug: `ReplaceChart` fails for every worksheet except the first (`Data Modified`), including `Application Complexity` used by `Form1`; it is covered by a skipped test. See [`README.md`](../README.md) Known Limitations.
-- Do not duplicate content already in a folder README — cross-reference instead.
+- The application targets `net10.0` / `AnyCPU`; Avalonia supplies the cross-platform desktop UI.
+- SDK globbing includes source and AXAML files. Keep the exclusion of `PresentationGenerator.Tests\**` in the main project.
+- Do not add a root `.sln`; it changes the behavior of a plain `dotnet build`.
+- New or changed `PresentationXMLHelper` behavior should have tests. The known chart relationship issue is documented by a skipped test and in the root README.
+- Do not duplicate content already documented in a folder README.
 
 ## Documentation Update Rules
 
-- Update a folder README when adding a major new component to that folder.
-- Regenerate this file with the AI Ready workflow when the repository structure changes significantly (for example after changing the target framework).
+- Update relevant READMEs when changing behavior, dependencies, build steps, or project structure.
 - Preserve all content outside the `<!-- AI-READY:START/END progressive-disclosure -->` markers.
 <!-- AI-READY:END progressive-disclosure -->

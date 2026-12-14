@@ -6,7 +6,7 @@ Thank you for your interest in contributing! This document provides guidelines a
 > follow the README in the affected directory. This document governs contribution
 > process, review expectations, and repository-wide development practices.
 
-PresentationGenerator is a Windows-only WinForms desktop application targeting `net10.0-windows`. It is built with an SDK-style `PresentationGenerator.csproj` and edits `.pptx` files with the Open XML SDK (`DocumentFormat.OpenXml` 3.5.1, restored from NuGet). This guide describes the **current** state of the project, not a future one.
+PresentationGenerator is an Avalonia desktop application targeting `net10.0` and `AnyCPU`. It runs on Windows, Linux, and macOS and edits `.pptx` files with the Open XML SDK (`DocumentFormat.OpenXml` 3.5.1, restored from NuGet).
 
 ## Table of Contents
 
@@ -29,9 +29,8 @@ This repository does not currently include a code of conduct file. Be respectful
 
 Before contributing, ensure you have:
 
-- Windows (the project is `WinExe`, uses `System.Windows.Forms`, and targets `x86`)
+- Windows, Linux, or macOS with a graphical desktop session
 - The .NET 10 SDK (`dotnet build` restores the `DocumentFormat.OpenXml` NuGet package automatically; no separate Open XML SDK install is needed)
-- Optional: Visual Studio with the .NET desktop development workload, for the WinForms designer
 - Microsoft Office or a compatible viewer to open generated `.pptx` files (for manual checking)
 - Git installed and configured
 - A GitHub account
@@ -67,14 +66,14 @@ Follow the setup instructions in the main [README.md](README.md).
 
 Quick setup:
 
-> **Note**: The build has been verified on Linux with the `EnableWindowsTargeting` flag (0 warnings, 0 errors). Running the upgraded application has not been verified.
+Build and run the cross-platform application:
 
 ```bash
-# Build on Windows with the .NET 10 SDK (restores NuGet packages automatically)
+# Build on Windows, Linux, or macOS (restores NuGet packages automatically)
 dotnet build PresentationGenerator.csproj
 
-# Build on Linux or macOS (compile only; the app cannot run there)
-dotnet build PresentationGenerator.csproj -p:EnableWindowsTargeting=true
+# Run the Avalonia desktop application
+dotnet run --project PresentationGenerator.csproj
 ```
 
 There is no `.sln` file; build the `.csproj` directly or open it in Visual Studio. Always pass the project path to `dotnet` commands: a `.sln` in the repository root would break a plain `dotnet build`.
@@ -90,8 +89,8 @@ dotnet test PresentationGenerator.Tests
 > **Note**: This command has not been verified in the current environment.
 
 ```bash
-bin\Debug\net10.0-windows\PresentationGenerator.exe
-# The "PresentationGenerator" form (Form1) should open without errors
+dotnet run --project PresentationGenerator.csproj
+# The Presentation Generator window should open
 ```
 
 To exercise the app, choose a template (for example `Template/SharePoint Report.pptx`) and an output folder, then generate a report. See [Known Limitations](#known-limitations) before doing so.
@@ -100,11 +99,10 @@ To exercise the app, choose a template (for example `Template/SharePoint Report.
 
 Be aware of the following current behavior when making changes:
 
-- `Form1.cs` (`btnGenerateReport_Click`) contains hard-coded sample data: slide indexes, table rows, and user names.
-- `Form1.cs` references a hard-coded absolute path to `Template\Charts.xlsx` (`D:\Workbench\ShortThings\PresentationGenerator\PresentationGenerator\Template\Charts.xlsx`). Update it locally to point at your checkout if you run the chart-replacement flow. Do not commit a different machine-specific path.
-- `Template/SharePoint Report.pptx` and `Template/Charts.xlsx` are both `None` items in `PresentationGenerator.csproj`; they are not copied to the output.
-- `Properties/Settings.settings` (and the generated `Settings.Designer.cs`) define user-scope settings `TemplatePath`, `OutputFolderPath`, and `s`. `app.config` no longer exists; user values are stored in the per-user .NET `user.config`, so values saved by the old build do not carry over. The purpose of `s` is not documented; leave it as written.
-- `PresentationXMLHelper.ReplaceChart` has a known bug: it uses the workbook's sheet relationship id (`rId3` for `Application Complexity`) to look up the chart in the sheet's drawing part (where the chart is `rId1`), so it throws `ArgumentOutOfRangeException` for every worksheet except the first, `Data Modified`. `Form1` uses `Application Complexity`. The skipped test `ReplaceChart_ApplicationComplexityWorksheet_Succeeds` documents it.
+- `MainWindow.axaml.cs` contains hard-coded sample data: slide indexes, table rows, and user names.
+- `Template/SharePoint Report.pptx` and `Template/Charts.xlsx` are copied to the output under `Template/` by `PresentationGenerator.csproj`.
+- `UserSettings.cs` stores the template and output paths in a per-user JSON file. Existing WinForms `user.config` settings are not imported.
+- `PresentationXMLHelper.ReplaceChart` has a known bug: it uses the workbook's sheet relationship id (`rId3` for `Application Complexity`) to look up the chart in the sheet's drawing part (where the chart is `rId1`), so it throws `ArgumentOutOfRangeException` for every worksheet except the first, `Data Modified`. `MainWindow` uses `Application Complexity`. The skipped test `ReplaceChart_ApplicationComplexityWorksheet_Succeeds` documents it.
 - Automated tests cover `PresentationXMLHelper` only; the UI is validated manually. There is no CI configuration.
 
 ## Development Workflow
@@ -156,8 +154,8 @@ git commit -m "fix: handle missing slide in SetCurrentSlide"
 
 3. **Keep commits atomic** - Each commit should represent one logical change.
 4. **Write clear commit messages** - See [Commit Message Guidelines](#commit-message-guidelines).
-5. **Keep the `.csproj` in sync only when needed** - This is an SDK-style project, so new `.cs` and `.resx` files are picked up automatically by globbing; do not add `Compile` items. Add an explicit `<None>` (or similar) item only for non-code assets such as template files, and keep the existing designer generator wiring intact.
-6. **Do not hand-edit generated files** - `Form1.Designer.cs`, `Properties/Resources.Designer.cs`, and `Properties/Settings.Designer.cs` are produced by Visual Studio designers/generators. Change `Form1`'s layout in the WinForms designer, resources in `Properties/Resources.resx`, and settings in `Properties/Settings.settings`.
+5. **Keep the `.csproj` in sync only when needed** - This is an SDK-style project, so new `.cs` and `.axaml` files are picked up automatically; do not add `Compile` items. Keep template assets copied to output.
+6. **Edit Avalonia UI in AXAML and its code-behind** - Keep the UI in `MainWindow.axaml` and its behavior in `MainWindow.axaml.cs`.
 
 ### Commit Message Guidelines
 
@@ -200,7 +198,7 @@ index is outside the slide list.
 
 ### Style Guide
 
-There is no formatter or linter configuration in the repository. Follow the conventions already present in the source files (`Form1.cs`, `PresentationXMLHelper.cs`, `IPresentation.cs`, `Program.cs`):
+There is no formatter or linter configuration in the repository. Follow the conventions already present in the source files (`MainWindow.axaml.cs`, `PresentationXMLHelper.cs`, `IPresentation.cs`, `Program.cs`):
 
 **General:**
 - Use **tabs** for indentation
@@ -208,7 +206,7 @@ There is no formatter or linter configuration in the repository. Follow the conv
 - Place `using` directives inside the `namespace PresentationGenerator` block in the helper and interface files (as in `PresentationXMLHelper.cs` and `IPresentation.cs`)
 - All code lives in the `PresentationGenerator` namespace
 - Source files are UTF-8 with a byte order mark; `.gitattributes` sets `* text=auto` (line endings are normalized by git)
-- Target `net10.0-windows`; `ImplicitUsings` and `Nullable` are disabled, so keep explicit `using` directives and the existing non-nullable-annotation style
+- Target `net10.0`; `ImplicitUsings` and `Nullable` are disabled, so keep explicit `using` directives
 
 **Naming Conventions:**
 
@@ -217,7 +215,7 @@ There is no formatter or linter configuration in the repository. Follow the conv
 - Private fields: `_camelCase` (`_currentDocument`, `_slideCount`)
 - Constants: `UPPER_SNAKE_CASE` (`STARTING_DELIMITER`, `KEY_FORMAT`)
 - Parameters and locals: `camelCase` (`slideIndex`, `reportFileName`)
-- WinForms controls: short type prefix plus a name (`btnGenerateReport`, `txtTemplate`); event handlers are `<control>_<Event>` (`btnBrowseTemplate_Click`)
+- Avalonia controls use descriptive names (`TemplatePathTextBox`, `GenerateReport_Click`)
 - Existing project shorthand (for example `XML` in `PresentationXMLHelper`, and the `s` setting) is kept as written; do not rename or expand it in a drive-by change
 
 ```csharp
@@ -239,7 +237,7 @@ public void SetCurrentSlide(int slideIndex)
 
 ### Linting and Formatting
 
-No lint or format command is configured. Before committing, build to check for errors and warnings (add `-p:EnableWindowsTargeting=true` on Linux or macOS):
+No lint or format command is configured. Before committing, build to check for errors and warnings:
 
 ```bash
 dotnet build PresentationGenerator.csproj
@@ -249,25 +247,25 @@ No pre-commit hook is configured. Keep formatting changes out of functional comm
 
 ## Testing Requirements
 
-Automated tests use xUnit in the `PresentationGenerator.Tests` project (`net10.0`, cross-platform). They cover `PresentationXMLHelper` against temporary copies of the files in `Template/`; see [`PresentationGenerator.Tests/README.md`](PresentationGenerator.Tests/README.md). The UI (`Form1`, `Program`) is not covered and is validated manually.
+Automated tests use xUnit in the `PresentationGenerator.Tests` project (`net10.0`, cross-platform). They cover `PresentationXMLHelper` against temporary copies of the files in `Template/`; see [`PresentationGenerator.Tests/README.md`](PresentationGenerator.Tests/README.md). The Avalonia UI (`MainWindow`, `Program`) is not covered and is validated manually.
 
 - Run `dotnet test PresentationGenerator.Tests` from the repository root. All tests must pass (17 pass, 1 skipped; the skip is the known `ReplaceChart` issue).
 - New code in `PresentationXMLHelper.cs` (and changes to its behavior) should get tests in `PresentationGenerator.Tests`. When fixing the known `ReplaceChart` issue, remove the `Skip` from its test.
 - Never write into `Template/` from a test; work on temporary copies.
-- Build the project in the `Debug|x86` configuration and confirm there are no new errors or warnings.
-- For UI changes, run the application manually. Select a template and output folder, generate a report, and open the resulting `.pptx` in PowerPoint to confirm it is valid and shows the expected substitutions, tables, and charts.
-- Confirm the `TemplatePath` and `OutputFolderPath` settings persist after closing and reopening the form (`Form1_FormClosing` saves them).
+- Build the project targeting `AnyCPU` and confirm there are no new errors or warnings.
+- For UI changes, run the application manually. Select a template and output folder, generate a report, and open the resulting `.pptx` in PowerPoint or a compatible viewer.
+- Confirm the `TemplatePath` and `OutputFolderPath` settings persist after closing and reopening the app.
 - Describe the test results and any manual steps you ran in your pull request.
 
 ## Submitting Changes
 
 ### Before You Submit
 
-- [ ] The project builds in `Debug|x86` (and `Release|x86` when you change build settings)
+- [ ] The project builds in `Debug|AnyCPU` (and `Release|AnyCPU` when you change build settings)
 - [ ] `dotnet test PresentationGenerator.Tests` passes
 - [ ] New or changed `PresentationXMLHelper` code has tests
 - [ ] For UI changes, you manually ran the app and generated a report from the template
-- [ ] New files are added to `PresentationGenerator.csproj`
+- [ ] New source and AXAML files are picked up by SDK globbing; project assets and package references are configured in `PresentationGenerator.csproj`
 - [ ] No machine-specific paths, credentials, or generated output (`bin/`, `obj/`, generated `.pptx` reports) are committed
 - [ ] Documentation is updated when behavior, build steps, or dependencies change
 
